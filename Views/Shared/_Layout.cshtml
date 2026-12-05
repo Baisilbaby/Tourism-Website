@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tour Core</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/tourism_core.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm tourism-navbar mb-3">
+            <div class="container-fluid">
+
+                <!-- Logo - Left -->
+                <a class="navbar-brand tourism-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-tree-fill tourism-logo-icon"></i>
+                    <span>Tourism<span class="brand-accent">Core</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Nav Items - Right (icon on top, label below) -->
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav tourism-nav-icons">
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Homepage" asp-action="Homepage">
+                                <i class="bi bi-house-door-fill"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+
+                        @if (Context.Session.GetInt32("uid") != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Profile" asp-action="Profile_pageload">
+                                    <i class="bi bi-person-fill"></i>
+                                    <span>@Context.Session.GetString("uname")</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Login" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Logout</span>
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Login" asp-action="Loginpage">
+                                    <i class="bi bi-person-fill"></i>
+                                    <span>Login</span>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Tourinsert" asp-action="Catinsert_pageload">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                <span>Add category</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Tourinsert" asp-action="editcategory_pagload">
+                                <i class="bi bi bi-pencil"></i>
+                                <span>edit category</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="spotview" asp-action="editproductgrid_pagload">
+                                <i class="bi bi-map-fill"></i>
+                                <span>edit spot</span>
+                            </a>
+                        </li>
+                        
+
+                    </ul>
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    @* <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div> *@
+    @if (ViewData["Title"]?.ToString() == "Tourism Spot")
+    {
+        <div class="container-fluid px-0">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - tourism_core - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <!-- Navbar Theme Styles -->
+    <style>
+
+        .tourism-navbar {
+            background: linear-gradient(90deg, #0b3d1f 0%, #14532d 55%, #111111 100%);
+            padding: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+        }
+
+        .tourism-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff !important;
+            letter-spacing: 0.5px;
+        }
+
+        .tourism-logo-icon {
+            font-size: 26px;
+            color: #7ed957;
+        }
+
+        .brand-accent {
+            color: #7ed957;
+        }
+
+        .tourism-nav-icons {
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+        }
+
+            .tourism-nav-icons .nav-link {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding: 8px 16px;
+                border-radius: 10px;
+                color: #d9d9d9 !important;
+                font-size: 12px;
+                font-weight: 500;
+                transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            }
+
+                .tourism-nav-icons .nav-link i {
+                    font-size: 19px;
+                    color: #7ed957;
+                    transition: color 0.2s ease;
+                }
+
+                .tourism-nav-icons .nav-link:hover {
+                    background: rgba(126, 217, 87, 0.15);
+                    color: #ffffff !important;
+                    transform: translateY(-2px);
+                }
+
+                    .tourism-nav-icons .nav-link:hover i {
+                        color: #a3ff7a;
+                    }
+
+                .tourism-nav-icons .nav-link.active {
+                    background: #7ed957;
+                    color: #0b3d1f !important;
+                }
+
+                    .tourism-nav-icons .nav-link.active i {
+                        color: #0b3d1f;
+                    }
+
+        .navbar-toggler {
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        @@media (max-width: 575px) {
+            .tourism-nav-icons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                padding-top: 10px;
+            }
+        }
+
+    </style>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

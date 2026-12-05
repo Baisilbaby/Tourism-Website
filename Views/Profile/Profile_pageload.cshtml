@@ -1,0 +1,647 @@
+﻿@model List<tourism_core.Models.Profilecls>
+
+@{
+    ViewData["Title"] = "My Travel Cart";
+}
+
+<style>
+    body {
+        background-color: #eef8fc;
+    }
+
+    .cart-page {
+        width: 92%;
+        max-width: 1250px;
+        margin: 40px auto;
+    }
+
+    .cart-heading {
+        margin-bottom: 30px;
+    }
+
+        .cart-heading h1 {
+            font-weight: 700;
+            color: #174a5b;
+        }
+
+        .cart-heading p {
+            color: #6c7a80;
+            margin-top: 5px;
+        }
+
+    /* Horizontal slider */
+    .cart-slider {
+        display: flex;
+        gap: 25px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        padding: 10px 5px 25px 5px;
+    }
+
+        .cart-slider::-webkit-scrollbar {
+            height: 7px;
+        }
+
+        .cart-slider::-webkit-scrollbar-track {
+            background: #dceff5;
+            border-radius: 10px;
+        }
+
+        .cart-slider::-webkit-scrollbar-thumb {
+            background: #8fc9d8;
+            border-radius: 10px;
+        }
+
+    /* Card */
+    .travel-card {
+        min-width: 340px;
+        max-width: 340px;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+        transition: 0.3s;
+        flex-shrink: 0;
+    }
+
+        .travel-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+        }
+
+    /* Image */
+    .travel-image {
+        height: 220px;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .travel-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.4s;
+        }
+
+    .travel-card:hover .travel-image img {
+        transform: scale(1.08);
+    }
+
+    /* Status */
+    .status-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #26708a;
+    }
+
+    /* Card content */
+    .travel-content {
+        padding: 20px;
+    }
+
+        .travel-content h3 {
+            color: #174a5b;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+    .travel-description {
+        color: #6c757d;
+        font-size: 14px;
+        line-height: 1.6;
+        height: 68px;
+        overflow: hidden;
+    }
+
+    .travel-date {
+        margin-top: 15px;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+        .travel-date i {
+            margin-right: 5px;
+        }
+
+    /* Button */
+    .explore-btn {
+        display: inline-block;
+        margin-top: 15px;
+        background-color: #5aaec2;
+        color: white;
+        text-decoration: none;
+        padding: 9px 18px;
+        border-radius: 20px;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+        .explore-btn:hover {
+            background-color: #3d91a6;
+            color: white;
+        }
+
+    /* Empty cart */
+    .empty-cart {
+        text-align: center;
+        background: white;
+        padding: 60px 20px;
+        border-radius: 20px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+    }
+
+        .empty-cart i {
+            font-size: 55px;
+            color: #7dbdcc;
+        }
+
+        .empty-cart h3 {
+            margin-top: 15px;
+            color: #174a5b;
+        }
+</style>
+
+
+<div class="cart-page">
+
+    <!-- Heading -->
+    <div class="cart-heading">
+        <h1>
+            <i class="bi bi-suitcase2-fill"></i>
+            My Travel Cart
+        </h1>
+
+        <p>
+            Your saved destinations are waiting for your next adventure.
+        </p>
+    </div>
+
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <!-- Sliding Cards -->
+        <div class="cart-slider">
+
+            @foreach (var item in Model)
+            {
+                <div class="travel-card">
+
+                    <!-- Image -->
+                    <div class="travel-image">
+
+                        <img src="@item.tp_img"
+                             alt="@item.tp_name" />
+
+                        <span class="status-badge">
+                            @item.visitstatus
+                        </span>
+
+                    </div>
+
+
+                    <!-- Content -->
+                    <div class="travel-content">
+
+                        <h3>
+                            @item.tp_name
+                        </h3>
+
+                        <p class="travel-description">
+                            @item.tp_desc
+                        </p>
+
+                        <div class="travel-date">
+                            <i class="bi bi-calendar-event"></i>
+                            Added on @item.date.ToString("dd MMM yyyy")
+                        </div>
+
+
+                        <a asp-controller="Spotview"
+                           asp-action="spotview_pagload"
+                           asp-route-spotid="@item.tp_id"
+                           class="explore-btn">
+
+                            <i class="bi bi-compass"></i>
+                            Explore Destination
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+
+            <i class="bi bi-map"></i>
+
+            <h3>Your travel cart is empty</h3>
+
+            <p class="text-muted">
+                Start exploring beautiful destinations and save your favorites here.
+            </p>
+
+            <a asp-controller="Homepage"
+               asp-action="Homepage"
+               class="explore-btn">
+
+                <i class="bi bi-globe-americas"></i>
+                Explore Places
+
+            </a>
+
+        </div>
+    }
+
+
+    <!--VISTED-->
+    <!-- Heading -->
+    <div class="cart-heading">
+        <h1>
+            <i class="bi bi-suitcase2-fill"></i>
+            Spots Visited By you
+        </h1>
+
+        <p>All spots visited by you 
+        </p>
+    </div>
+
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <!-- Sliding Cards -->
+        <div class="cart-slider">
+
+            @foreach (var item in Model)
+            {
+                <div class="travel-card">
+
+                    <!-- Image -->
+                    <div class="travel-image">
+
+                        <img src="@item.tp_img"
+                             alt="@item.tp_name" />
+
+                        <span class="status-badge">
+                            @item.visitstatus
+                        </span>
+
+                    </div>
+
+
+                    <!-- Content -->
+                    <div class="travel-content">
+
+                        <h3>
+                            @item.tp_name
+                        </h3>
+
+                        <p class="travel-description">
+                            @item.tp_desc
+                        </p>
+
+                        <div class="travel-date">
+                            <i class="bi bi-calendar-event"></i>
+                            Added on @item.date.ToString("dd MMM yyyy")
+                        </div>
+
+
+                        <a asp-controller="Spotview"
+                           asp-action="spotview_pagload"
+                           asp-route-spotid="@item.tp_id"
+                           class="explore-btn">
+
+                            <i class="bi bi-compass"></i>
+                            Explore Destination
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+
+            <i class="bi bi-map"></i>
+
+            <h3>Your travel cart is empty</h3>
+
+            <p class="text-muted">
+                Start exploring beautiful destinations and save your favorites here.
+            </p>
+
+            <a asp-controller="Homepage"
+               asp-action="Homepage"
+               class="explore-btn">
+
+                <i class="bi bi-globe-americas"></i>
+                Explore Places
+
+            </a>
+
+        </div>
+    }
+
+    ```cshtml
+
+    ```cshtml
+    <!-- FEEDBACKS -->
+
+    <div class="cart-heading">
+        <h1>
+            <i class="bi bi-chat-square-heart-fill"></i>
+            Add your feedbacks
+        </h1>
+
+        <p>
+            Add your valuable feedbacks
+        </p>
+    </div>
+
+
+    @{
+        List<tourism_core.Models.Feedback> userfeedlist =
+        ViewBag.userfeed as List<tourism_core.Models.Feedback>;
+    }
+
+
+    @if (userfeedlist != null && userfeedlist.Count > 0)
+    {
+        <!-- Sliding Cards -->
+
+        <div class="cart-slider">
+
+            @foreach (var item in userfeedlist)
+            {
+                <div class="travel-card">
+
+                    <!-- Image -->
+                    <div class="travel-image">
+
+                        <img src="@item.tp_img"
+                             alt="@item.tp_name" />
+
+                        <span class="status-badge">
+                            @item.feed_status
+                        </span>
+
+                    </div>
+
+
+                    <!-- Content -->
+                    <div class="travel-content">
+
+                        <h3>
+                            @item.tp_name
+                        </h3>
+
+                        <p class="travel-description">
+                            @item.tp_desc
+                        </p>
+
+
+                        @if (item.feed_status == "feedbacknotuploaded")
+                        {
+                            <!-- FEEDBACK NOT SUBMITTED -->
+
+                            <button type="button"
+                                    class="explore-btn border-0"
+                                    onclick="showFeedback('@item.tp_id')">
+
+                                <i class="bi bi-star-fill"></i>
+                                Add Feedback
+
+                            </button>
+
+
+                            <!-- Feedback Form -->
+
+                            <div id="feedbackBox_@item.tp_id"
+                                 style="display:none; margin-top:15px;">
+
+                                <form asp-controller="Spotview"
+                                      asp-action="feedback_click"
+                                      method="post">
+
+                                    <!-- Tourism Spot ID -->
+
+                                    <input type="hidden"
+                                           name="spotid"
+                                           value="@item.tp_id" />
+
+
+                                    <!-- Feedback Status -->
+
+                                    <input type="hidden"
+                                           name="feed_status"
+                                           value="feedbackuploaded" />
+
+
+                                    <!-- Rating -->
+
+                                    <div class="mb-3">
+
+                                        <label class="form-label fw-bold">
+                                            Rating
+                                        </label>
+
+                                        <select name="rating"
+                                                class="form-select"
+                                                required>
+
+                                            <option value="">
+                                                Select Rating
+                                            </option>
+
+                                            <option value="5">
+                                                ★★★★★ - Excellent
+                                            </option>
+
+                                            <option value="4">
+                                                ★★★★ - Very Good
+                                            </option>
+
+                                            <option value="3">
+                                                ★★★ - Good
+                                            </option>
+
+                                            <option value="2">
+                                                ★★ - Average
+                                            </option>
+
+                                            <option value="1">
+                                                ★ - Poor
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+
+                                    <!-- Feedback Message -->
+
+                                    <div class="mb-3">
+
+                                        <label class="form-label fw-bold">
+                                            Your Feedback
+                                        </label>
+
+                                        <textarea name="feedbackmsg"
+                                                  class="form-control"
+                                                  rows="4"
+                                                  maxlength="500"
+                                                  placeholder="Tell us about your experience..."
+                                                  required></textarea>
+
+                                    </div>
+
+
+                                    <!-- Buttons -->
+
+                                    <div class="d-flex gap-2">
+
+                                        <button type="submit"
+                                                class="btn btn-success px-3">
+
+                                            <i class="bi bi-send-fill"></i>
+                                            Submit
+
+                                        </button>
+
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                onclick="hideFeedback('@item.tp_id')">
+
+                                            Cancel
+
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+                        }
+                        else if (item.feed_status == "feedbackuploaded")
+                        {
+                            <!-- FEEDBACK ALREADY SUBMITTED -->
+
+                            <div class="mt-3">
+
+                                <div class="card border-0 shadow-sm"
+                                     style="border-radius:15px;">
+
+                                    <div class="p-3 text-center">
+
+                                        <i class="bi bi-check-circle-fill text-success"
+                                           style="font-size:30px;">
+                                        </i>
+
+                                        <h6 class="fw-bold mt-2 mb-1">
+                                            Feedback Already Submitted
+                                        </h6>
+
+                                        <p class="text-muted mb-0"
+                                           style="font-size:13px;">
+
+                                            You have already submitted
+                                            your feedback for this place.
+
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Explore Destination -->
+
+                        <a asp-controller="Spotview"
+                           asp-action="spotview_pagload"
+                           asp-route-spotid="@item.tp_id"
+                           class="explore-btn">
+
+                            <i class="bi bi-compass"></i>
+                            Explore Destination
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- No Feedbacks -->
+
+        <div class="empty-cart">
+
+            <i class="bi bi-chat-square-heart"></i>
+
+            <h3>No feedbacks yet</h3>
+
+            <p class="text-muted">
+                Visit a destination and share your valuable experience.
+            </p>
+
+            <a asp-controller="Homepage"
+               asp-action="Homepage"
+               class="explore-btn">
+
+                <i class="bi bi-globe-americas"></i>
+                Explore Places
+
+            </a>
+
+        </div>
+    }
+
+
+    <script>
+
+        function showFeedback(spotid) {
+
+            document.getElementById(
+                "feedbackBox_" + spotid
+            ).style.display = "block";
+        }
+
+
+        function hideFeedback(spotid) {
+
+            document.getElementById(
+                "feedbackBox_" + spotid
+            ).style.display = "none";
+        }
+
+    </script>
+    ```
+
+
+</div>
+```

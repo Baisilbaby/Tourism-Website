@@ -1,0 +1,176 @@
+﻿@model tourism_core.Models.Tourspotcls
+
+<style>
+    .main-container {
+        width: 90%;
+        max-width: 1100px;
+        margin: 60px auto;
+        display: flex;
+        min-height: 550px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+        background: white;
+    }
+
+    /* LEFT BOX */
+    .form-box {
+        width: 50%;
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+        .form-box h2 {
+            font-size: 32px;
+            margin-bottom: 35px;
+            color: #222;
+        }
+
+    .input-group {
+        margin-bottom: 22px;
+    }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+            .input-group input:focus {
+                border-color: #2196f3;
+            }
+
+    .save-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: #2196f3;
+        color: white;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+        .save-btn:hover {
+            background: #1976d2;
+        }
+
+    /* RIGHT BOX */
+    .tourism-box {
+        width: 50%;
+        background: #2196f3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .tourism-text {
+        font-size: 75px;
+        font-weight: 900;
+        color: white;
+        letter-spacing: 8px;
+        transform: rotate(-90deg);
+        white-space: nowrap;
+    }
+
+    /* MOBILE */
+    @@media (max-width: 768px) {
+        .main-container {
+            flex-direction: column;
+        }
+
+        .form-box,
+        .tourism-box {
+            width: 100%;
+        }
+
+        .tourism-box {
+            min-height: 250px;
+        }
+
+        .tourism-text {
+            transform: none;
+            font-size: 50px;
+        }
+    }
+</style>
+
+
+<div class="main-container">
+
+    <!-- LEFT BOX -->
+    <div class="form-box">
+
+        <h2>Add Category</h2>
+
+        @if (TempData["msg"] != null)
+        {
+            <div style="color: green; font-weight: bold; margin-bottom: 15px;">
+                @TempData["msg"]
+            </div>
+        }
+
+        <form asp-action="Catinsert_click"
+              method="post"
+              enctype="multipart/form-data">
+
+            <!-- Category Name -->
+            <div class="input-group">
+                <label asp-for="cat_name">Category Name</label>
+
+                <input asp-for="cat_name"
+                       type="text"
+                       placeholder="Enter category name" />
+            </div>
+
+
+            <!-- Category Image -->
+            <div class="input-group">
+                <label asp-for="cat_img">Category Image</label>
+
+                <input type="file"
+                       name="SingleFile"
+                       accept="image/*" />
+            </div>
+
+
+            <!-- Submit Button -->
+            <button type="submit"
+                    value="Insert"
+                    class="save-btn">
+                Add Category
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- RIGHT BOX -->
+    <div class="tourism-box">
+
+        <div class="tourism-text">
+            TOURISM
+        </div>
+
+    </div>
+
+</div>

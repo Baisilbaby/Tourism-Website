@@ -1,0 +1,579 @@
+﻿@model List<tourism_core.Models.Tourspotcls>
+
+@{
+    ViewData["Title"] = "Tourism Home";
+}
+
+<style>
+    /* ================= CATEGORY SLIDER ================= */
+
+    .category-slider {
+        width: 110%;
+        margin-left: -5%;
+        height: 220px;
+        padding: 10px;
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        box-sizing: border-box;
+    }
+
+        .category-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+    /* Individual category card */
+    .category-card {
+        min-width: 150px;
+        width: 150px;
+        height: 100%;
+        flex-shrink: 0;
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+    /* Category name */
+    .category-name {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        padding: 25px 5px 10px;
+        text-align: center;
+        color: white;
+        font-size: 18px;
+        font-weight: 600;
+        background: linear-gradient( transparent, rgba(0, 0, 0, 0.75) );
+        box-sizing: border-box;
+        pointer-events: none;
+    }
+
+    /* Category hover */
+    .category-card:hover {
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+    }
+
+        .category-card:hover img {
+            transform: scale(1.12);
+        }
+
+
+    /* ================= TOURISM SPOT CARDS ================= */
+
+    /* Cards container */
+    .allspots {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 10px;
+        justify-content: space-evenly;
+        box-sizing: border-box;
+    }
+
+    /* Individual spot card */
+    .spot-card {
+        width: 250px;
+        height: 330px;
+        flex: 0 0 250px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+        background: #333;
+    }
+
+        /* Card hover */
+        .spot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+        }
+
+    /* Image fills entire card */
+    .spot-image-link {
+        position: absolute;
+        inset: 0;
+        display: block;
+        z-index: 0;
+    }
+
+    .spot-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+
+    .spot-card:hover .spot-image {
+        transform: scale(1.06);
+    }
+
+
+    /* ================= HEART AND STAR BUTTONS ================= */
+
+    .spoticons {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0px 5px;
+        border-radius: 35px;
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    .icon-btn {
+        border: none;
+        outline: none;
+        margin:0;
+        background: transparent;
+        padding: 0px;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+        .icon-btn:hover {
+            transform: scale(1.15);
+        }
+
+    /* Heart turns red/pink */
+    .heart-btn.active {
+        color: #ff1744;
+    }
+
+    /* Star turns yellow */
+    .star-btn.active {
+        color: #ffc107;
+    }
+
+
+    /* ================= SPOT DETAILS OVERLAY ================= */
+
+   /* ================= SPOT DETAILS OVERLAY ================= */
+
+.spotdata {
+    position: absolute;
+    z-index: 2;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    box-sizing: border-box;
+    padding: 25px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: white;
+    background: linear-gradient(
+        transparent,
+        rgba(0, 0, 0, 0.9) 35%
+    );
+}
+
+.spotdata h3 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.spotdata .spot-category {
+    margin: 0;
+    font-size: 13px;
+    color: white;
+}
+
+/* Description scrolling area */
+.spotdesc {
+    flex: 1;
+    min-height: 20px;
+    width: 80%;
+    overflow: hidden;
+}
+
+.spotdesc p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    animation: none;
+}
+
+/* Scroll description only while hovering */
+.spot-card:hover .spotdesc p {
+    animation: scrollDescription 8s linear infinite;
+}
+
+@@keyframes scrollDescription {
+    0% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(-100%);
+    }
+}
+
+/* Keep View More styling available */
+.spotdata .view-more {
+    align-self: flex-start;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 5px;
+    padding: 5px 10px;
+    margin-top: 2px;
+}
+
+.spotdata .view-more:hover {
+    background: white;
+    color: #222;
+}
+    /* Small popup near the clicked heart */
+    .cart-popup {
+        position: fixed;
+        background: #198754;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        z-index: 9999;
+        pointer-events: none;
+        animation: popupFade 2s ease forwards;
+    }
+
+    @@keyframes popupFade {
+        0% {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        15%, 75% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        100% {
+            opacity: 0;
+        }
+    }
+
+    /* ================= RESPONSIVE DESIGN ================= */
+
+    @@media (max-width: 576px) {
+
+        .category-slider {
+            height: 190px;
+        }
+
+        .category-card {
+            min-width: 135px;
+            width: 135px;
+        }
+
+        .category-name {
+            font-size: 16px;
+        }
+
+        .allspots {
+            padding: 5px;
+            gap: 15px;
+        }
+
+        .spot-card {
+            width: 100%;
+            max-width: 320px;
+            flex-basis: 100%;
+        }
+    }
+</style>
+
+
+<div class="container py-5">
+
+    <!-- PAGE TITLE -->
+
+    <div class="text-center mb-5">
+
+        <h1 class="fw-bold">Explore Beautiful Places</h1>
+
+        <p class="text-muted">
+            Discover amazing tourism destinations and plan your next trip
+        </p>
+
+        <a asp-controller="Tourinsert"
+           asp-action="Spotinsert_pageload"
+           class="btn btn-primary">
+            + Add Location
+        </a>
+
+    </div>
+
+
+    <!-- TOURISM CATEGORY SLIDER -->
+    <!-- Kept unchanged -->
+    @if (ViewBag.catlist != null && ViewBag.catlist.Count > 0)
+    {
+        <div class="category-slider mb-4">
+
+            @foreach (var cat in ViewBag.catlist)
+            {
+                <a asp-controller="Homepage"
+                   asp-action="categoryhomepage"
+                   asp-route-catid="@cat.catid"
+                   class="category-card text-decoration-none">
+
+                    <img src="@cat.cat_img"
+                         alt="@cat.cat_name">
+
+                    <h3 class="category-name">
+                        @cat.cat_name
+                    </h3>
+
+                </a>
+            }
+
+        </div>
+    }
+
+
+    <!-- TOURISM LOCATION CARDS -->
+
+    <div class="allspots">
+        <div id="cartMessage"
+             class="alert alert-success"
+             style="display:none;">
+        </div>
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var spot in Model)
+            {
+                <div class="spot-card">
+
+                    <!-- Tourism image -->
+
+                    <a asp-controller="Spotview"
+                       asp-action="spotview_pagload"
+                       asp-route-spotid="@spot.tp_id"
+                       class="spot-image-link">
+
+                        <img src="@spot.tp_img"
+                             class="spot-image"
+                             alt="@spot.tp_name">
+
+                    </a>
+
+
+                    <!-- HEART AND STAR BUTTONS -->
+
+                    <div class="spoticons">
+
+                        <button type="button"
+                                class="icon-btn heart-btn @(ViewBag.cartSpotIds.Contains(spot.tp_id) ? "active" : "")"
+                                onclick="addToCart(@spot.tp_id, this)"
+                                aria-label="Add to cart">
+                            <i class="@(ViewBag.cartSpotIds.Contains(spot.tp_id) ? "fa-solid" : "fa-regular") fa-heart"></i>
+                        </button>
+
+                        <a asp-controller="Homepage"
+                           asp-action="ToggleRating"
+                           asp-route-spotid="@spot.tp_id"
+                           class="icon-btn star-btn"
+                           aria-label="Rate this spot">
+
+                            <i class="fa-regular fa-star"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- SPOT DETAILS -->
+
+                    <!-- SPOT DETAILS -->
+
+                    <div class="spotdata">
+
+                        <h3>@spot.tp_name</h3>
+
+                        <!-- Category stays visible above the description -->
+                        <p class="spot-category">
+                            @(spot.cat_name ?? "NULL")
+                        </p>
+
+                        <!-- Scrolling description -->
+                        <div class="spotdesc">
+                            <p>@spot.tp_desc</p>
+                        </div>
+
+                        @* View More link retained, but commented out *@
+                        @*
+                        <a asp-controller="Spotview"
+                           asp-action="spotview_pagload"
+                           asp-route-spotid="@spot.tp_id"
+                           class="view-more">
+                            View More
+                        </a>
+                        *@
+
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center w-100">
+
+                <div class="alert alert-info">
+                    No tourism locations available.
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- HEART AND STAR CLICK FUNCTION -->
+
+<script>
+    function toggleSpotIcon(button) {
+
+        // Toggle the active class
+        button.classList.toggle("active");
+
+        // Check whether the icon is active
+        const isActive = button.classList.contains("active");
+
+        // Update accessibility state
+        button.setAttribute("aria-pressed", isActive);
+
+        // Get the icon inside the button
+        const icon = button.querySelector("i");
+
+        // Change between outline and solid icon
+        icon.classList.toggle("fa-regular", !isActive);
+        icon.classList.toggle("fa-solid", isActive);
+    }
+
+
+
+        async function addToCart(spotid, button) {
+            try {
+                const response = await fetch(
+                    '@Url.Action("cartinsert", "Homepage")?spotid=' + spotid,
+                    {
+                        method: 'POST'
+                    }
+                );
+
+                if (!response.ok) {
+                    showCartPopup(button, "Unable to add to cart", false);
+                    return;
+                }
+
+                const result = await response.json();
+
+                showCartPopup(button, result.message, result.success);
+
+                if (result.success) {
+                    button.classList.add("active");
+
+                    const icon = button.querySelector("i");
+                    icon.classList.remove("fa-regular");
+                    icon.classList.add("fa-solid");
+                }
+            }
+            catch (error) {
+                showCartPopup(button, "Something went wrong", false);
+            }
+        }
+
+    function showCartPopup(button, message, success) {
+        const popup = document.createElement("div");
+
+        popup.className = "cart-popup";
+        popup.textContent = message;
+
+        if (!success) {
+            popup.style.background = "#dc3545";
+        }
+
+        document.body.appendChild(popup);
+
+        const rect = button.getBoundingClientRect();
+
+        popup.style.left = Math.max(
+            5,
+            Math.min(rect.left - 100, window.innerWidth - 190)
+        ) + "px";
+
+        popup.style.top = Math.max(5, rect.bottom + 8) + "px";
+
+        setTimeout(function () {
+            popup.remove();
+        }, 2100);
+    }
+    function addToCart(spotid, button) {
+
+        // Prevent adding the same spot again from this page
+        if (button.classList.contains("active")) {
+            showCartPopup(button, "Already added to cart!", false);
+            return;
+        }
+
+        fetch('@Url.Action("cartinsert", "Homepage")?spotid=' + spotid, {
+            method: 'POST'
+        })
+            .then(response => response.json())
+            .then(data => {
+
+                if (data.success) {
+                    button.classList.add("active");
+
+                    const icon = button.querySelector("i");
+                    icon.classList.remove("fa-regular");
+                    icon.classList.add("fa-solid");
+
+                    showCartPopup(button, "Added to cart!", true);
+                }
+                else {
+                    showCartPopup(button, data.message, false);
+                }
+
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                showCartPopup(button, "Something went wrong!", false);
+            });
+    }
+
+</script>

@@ -1,0 +1,286 @@
+﻿@model List<tourism_core.Models.Tourspotcls>
+
+@{
+    ViewData["Title"] = "Edit Tourism Spots";
+}
+
+<style>
+    .page-container {
+        width: 95%;
+        max-width: 1400px;
+        margin: 50px auto;
+    }
+
+    .table-box {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+        overflow-x: auto;
+    }
+
+        .table-box h2 {
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+    .spot-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1200px;
+    }
+
+        .spot-table th {
+            background: #2196f3;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .spot-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+
+        .spot-table tr:hover {
+            background: #f8fbff;
+        }
+
+    .spot-input {
+        width: 180px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .spot-description {
+        width: 250px;
+        height: 80px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 15px;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+
+    .category-select {
+        width: 160px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 15px;
+        background: white;
+    }
+
+    .spot-image {
+        width: 100px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .file-input {
+        width: 180px;
+    }
+
+    .update-btn {
+        padding: 9px 18px;
+        border: none;
+        border-radius: 6px;
+        background: #2196f3;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .update-btn:hover {
+            background: #1976d2;
+        }
+
+    .message {
+        color: green;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+</style>
+
+
+<div class="page-container">
+
+    <div class="table-box">
+
+        <h2>Edit Tourism Spots</h2>
+
+        @if (TempData["msg"] != null)
+        {
+            <div class="message">
+                @TempData["msg"]
+            </div>
+        }
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <table class="spot-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Spot Name</th>
+                        <th>Current Image</th>
+                        <th>New Image</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        string formId = "editForm_" + item.tp_id;
+
+                        <tr>
+
+                            <!-- Spot ID -->
+                            <td>
+                                @item.tp_id
+                            </td>
+
+
+                            <!-- Spot Name -->
+                            <td>
+                                <input type="text"
+                                       name="tp_name"
+                                       value="@item.tp_name"
+                                       class="spot-input"
+                                       form="@formId" />
+                            </td>
+
+
+                            <!-- Current Image -->
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.tp_img))
+                                {
+                                    <img src="@item.tp_img"
+                                         class="spot-image"
+                                         alt="@item.tp_name" />
+                                }
+                                else
+                                {
+                                    <span>No Image</span>
+                                }
+                            </td>
+
+
+                            <!-- New Image -->
+                            <td>
+                                <input type="file"
+                                       name="SingleFile"
+                                       accept="image/*"
+                                       class="file-input"
+                                       form="@formId" />
+                            </td>
+
+
+                            <!-- Category Dropdown -->
+                            <td>
+
+                                <select name="catid"
+                                        class="category-select"
+                                        asp-items="@(new SelectList(
+                                            ViewBag.selcat,
+                                            "catid",
+                                            "cat_name",
+                                            item.catid
+                                        ))"
+                                        form="@formId">
+                                </select>
+
+                            </td>
+
+
+                            <!-- Description -->
+                            <td>
+                                <textarea name="tp_desc"
+                                          class="spot-description"
+                                          form="@formId">@item.tp_desc</textarea>
+                            </td>
+
+
+                            <!-- Latitude -->
+                            <td>
+                                <input type="number"
+                                       name="latitude"
+                                       value="@item.latitude"
+                                       step="any"
+                                       class="spot-input"
+                                       form="@formId" />
+                            </td>
+
+
+                            <!-- Longitude -->
+                            <td>
+                                <input type="number"
+                                       name="longitude"
+                                       value="@item.longitude"
+                                       step="any"
+                                       class="spot-input"
+                                       form="@formId" />
+                            </td>
+
+
+                            <!-- Update Form -->
+                            <td>
+
+                                <form id="@formId"
+                                      asp-controller="Spotview"
+                                      asp-action="editproductgrid_category"
+                                      method="post"
+                                      enctype="multipart/form-data">
+
+                                    <input type="hidden"
+                                           name="spotid"
+                                           value="@item.tp_id" />
+
+                                    <input type="hidden"
+                                           name="tp_id"
+                                           value="@item.tp_id" />
+
+                                    <input type="hidden"
+                                           name="oldimage"
+                                           value="@item.tp_img" />
+
+                                    <button type="submit"
+                                            class="update-btn">
+                                        Update
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No tourism spots available.
+            </div>
+        }
+
+    </div>
+
+</div>

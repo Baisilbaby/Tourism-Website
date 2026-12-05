@@ -1,0 +1,307 @@
+﻿@model tourism_core.Models.Tourspotcls
+
+<style>
+    .main-container {
+        width: 90%;
+        max-width: 1100px;
+        margin: 60px auto;
+        display: flex;
+        min-height: 600px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+        background: white;
+    }
+
+    /* LEFT BOX */
+    .form-box {
+        width: 50%;
+        padding: 55px 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+        .form-box h2 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #222;
+        }
+
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+            .input-group input:focus,
+            .input-group select:focus,
+            .input-group textarea:focus {
+                border-color: #2196f3;
+            }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-group input[type="file"] {
+            padding: 10px;
+            background: #fafafa;
+        }
+
+    .save-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: #2196f3;
+        color: white;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 5px;
+    }
+
+        .save-btn:hover {
+            background: #1976d2;
+        }
+
+    /* RIGHT BOX */
+    .tourism-box {
+        width: 50%;
+        background: #2196f3;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .tourism-text {
+        font-size: 75px;
+        font-weight: 900;
+        color: white;
+        letter-spacing: 8px;
+        transform: rotate(-90deg);
+        white-space: nowrap;
+    }
+
+    /* MOBILE */
+    @@media (max-width: 768px) {
+        .main-container {
+            flex-direction: column;
+        }
+
+        .form-box,
+        .tourism-box {
+            width: 100%;
+        }
+
+        .form-box {
+            padding: 40px 30px;
+        }
+
+        .tourism-box {
+            min-height: 250px;
+        }
+
+        .tourism-text {
+            transform: none;
+            font-size: 50px;
+        }
+    }
+</style>
+
+<div class="main-container">
+
+    ```
+    <!-- LEFT BOX -->
+    <div class="form-box">
+
+        <h2>Add Tourism Spot</h2>
+
+        @if (TempData["msg"] != null)
+        {
+            <div style="color: green; font-weight: bold; margin-bottom: 15px;">
+                @TempData["msg"]
+            </div>
+        }
+
+        <form asp-action="editspot_click"
+              asp-route-spotid="@Model.tp_id"
+              method="post"
+              enctype="multipart/form-data">
+
+            <!-- Tourism Spot Name -->
+            <div class="input-group">
+                <label asp-for="tp_name">Spot Name</label>
+
+                <input asp-for="tp_name"
+                       type="text"
+                       placeholder="Enter tourism spot name" />
+            </div>
+
+
+            @*  <!-- Category Dropdown -->
+            <div class="input-group">
+
+            <label>Category</label>
+            @* <select asp-for="catid"
+            asp-items="@(new SelectList(ViewBag.selcat,"value","text"))"
+            id="cat-ddl">
+
+            <option value="">-- Select Category --</option>
+            </select> *@
+            @* </div> *@
+
+            <!-- Category Dropdown -->
+            <div class="input-group">
+                <label asp-for="catid">Category</label>
+
+                <select asp-for="catid"
+                        asp-items="ViewBag.selcat">
+                    <option value="">-- Select Category --</option>
+                </select>
+            </div>
+
+            <!-- Description -->
+            <div class="input-group">
+
+                <label asp-for="tp_desc">Description</label>
+
+                <textarea asp-for="tp_desc"
+                          placeholder="Enter description of the tourism spot"></textarea>
+
+            </div>
+
+
+            <!-- Image -->
+            <div class="input-group">
+                <label>Current Image</label>
+
+                @if (!string.IsNullOrEmpty(Model.tp_img))
+                {
+                    <img src="@Model.tp_img"
+                         width="200"
+                         height="150"
+                         style="object-fit:cover; border-radius:10px;" />
+                }
+            </div>
+            <div class="input-group">
+
+                <label asp-for="tp_img">Spot Image</label>
+
+                <input type="file"
+                       name="SingleFile"
+                       accept="image/*" />
+
+            </div>
+            <div class="input-group">
+
+                <button onclick="getLocation()"
+                        type="button"
+                        value="Insert"
+                        class="save-btn"></button>
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+
+                <p id="locationMessage"></p>
+            </div>
+
+
+            <!-- Submit -->
+            <button type="submit"
+                    value="Insert"
+                    class="save-btn">
+
+                Add Spot
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- RIGHT BOX -->
+    <div class="tourism-box">
+
+        <div class="tourism-text">
+            TOURISM
+        </div>
+
+    </div>
+    ```
+
+</div>
+<script>
+
+    function getLocation() {
+
+        if (navigator.geolocation) {
+
+            navigator.geolocation.getCurrentPosition(
+                showPosition,
+                showError
+            );
+
+        }
+        else {
+            document.getElementById("locationMessage").innerHTML =
+                "Geolocation is not supported by this browser.";
+        }
+    }
+
+    function showPosition(position) {
+
+        document.getElementById("latitude").value =
+            position.coords.latitude;
+
+        document.getElementById("longitude").value =
+            position.coords.longitude;
+
+        document.getElementById("locationMessage").innerHTML =
+            "Location obtained successfully.";
+    }
+
+    function showError(error) {
+
+        if (error.code == 1) {
+            document.getElementById("locationMessage").innerHTML =
+                "Location permission was denied.";
+        }
+        else if (error.code == 2) {
+            document.getElementById("locationMessage").innerHTML =
+                "Location is unavailable.";
+        }
+        else if (error.code == 3) {
+            document.getElementById("locationMessage").innerHTML =
+                "Location request timed out.";
+        }
+        else {
+            document.getElementById("locationMessage").innerHTML =
+                "An unknown error occurred.";
+        }
+    }
+
+</script>
